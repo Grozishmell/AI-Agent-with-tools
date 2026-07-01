@@ -19,7 +19,9 @@ def get_current_datetime() -> str:
 def get_weather(city: str) -> str:
     """Возвращает текущую погоду в указанном городе.
     Используй, когда спрашивают про погоду, температуру или ветер в каком-либо городе.
-    Аргумент city - название города, например "Париж" или "Moscow"."""
+    Аргумент city - название города в ИМЕНИТЕЛЬНОМ ПАДЕЖЕ и лучше по-английски,
+    например "Moscow", "Murmansk", "Paris". Не передавай падежные формы
+    вроде "Мурманске" или "Париже" - только базовое название."""
     print(f"[инструмент get_weather вызван, город: {city}]")
 
     # Превращаем название города в координаты (геокодинг)
@@ -40,7 +42,10 @@ def get_weather(city: str) -> str:
             "current": "temperature_2m,wind_speed_10m",
         },
     ).json()
+
     cur = weather["current"]
+    if not cur:
+        return f"Не удалось получить погоду для города '{city}'."
     return f"{place['name']}: {cur['temperature_2m']}°C, ветер {cur['wind_speed_10m']} км/ч"
 
 
@@ -72,6 +77,6 @@ if user_input := st.chat_input("Введи что-нибудь..."):
     with st.spinner("Думаю..."):
         response = st.session_state.chat.send_message(user_input)
 
-    st.session_state.message.append({"role": "assistant", "text": response.text})
+    st.session_state.messages.append({"role": "assistant", "text": response.text})
     with st.chat_message("assistant"):
         st.markdown(response.text)
